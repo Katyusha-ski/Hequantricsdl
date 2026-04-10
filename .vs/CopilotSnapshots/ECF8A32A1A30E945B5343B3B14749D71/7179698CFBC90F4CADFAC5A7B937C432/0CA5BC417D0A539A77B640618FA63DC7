@@ -1,0 +1,344 @@
+﻿# Hệ Thống Quản Lý Đăng Ký Học Phần - Tổng Quan Dự Án
+
+## 📋 Mục Lục
+
+### 📁 Cấu Trúc Thư Mục
+
+```
+hqtcsdl1/
+├── 📂 Forms/                          # Giao diện người dùng (Windows Forms)
+│   ├── LoginForm.cs                   # Form đăng nhập
+│   ├── LoginForm.Designer.cs
+│   ├── MainForm.cs                    # Form chính (menu chính)
+│   └── MainForm.Designer.cs
+│
+├── 📂 DataAccess/                     # Lớp truy cập dữ liệu (DAO Pattern)
+│   ├── DatabaseHelper.cs              # Core - xử lý tất cả SQL
+│   ├── TaiKhoanDAO.cs                 # DAO cho TAIKHOAN table
+│   ├── DangKyHocPhanDAO.cs            # DAO cho DANGKYHOCPHAN table
+│   └── OtherDAO.cs                    # DAO cho các table khác
+│
+├── 📂 Models/                         # Các lớp entity
+│   └── Models.cs                      # 9 entity classes
+│
+├── 📂 Utilities/                      # Các lớp tiện ích
+│   └── PasswordHelper.cs              # SHA256 password hashing
+│
+├── 📂 DB/                             # Script database
+│   └── SQLQuery1.sql                  # Schema + SP + Sample data
+│
+├── 📄 Program.cs                      # Entry point của ứng dụng
+├── 📄 appsettings.json                # Configuration (connection string)
+├── 📄 hqtcsdl1.csproj                 # Project file (.NET 8)
+├── 📄 README.md                       # Hướng dẫn cài đặt & sử dụng
+├── 📄 DEVELOPMENT.md                  # Hướng dẫn phát triển
+└── 📄 PROJECT_OVERVIEW.md             # File này
+```
+
+## 🎯 Mô Tả Ngắn Gọn Từng Module
+
+### 1️⃣ **Forms/** - Giao Diện Người Dùng
+
+#### LoginForm.cs
+- **Chức năng**: Form đăng nhập hệ thống
+- **Thành phần**:
+  - TextBox tên đăng nhập
+  - TextBox mật khẩu
+  - Button Đăng Nhập / Thoát
+- **Xử lý**: Gọi `TaiKhoanDAO.CheckLogin()` để xác thực
+- **Kết quả**: Mở MainForm nếu thành công
+
+#### MainForm.cs
+- **Chức năng**: Form chính - hiển thị menu dựa vào vai trò
+- **Thành phần**:
+  - MenuStrip với 3 menu chính: File, Admin, Student, Lecturer, Help
+  - Panel nội dung động
+  - Label hiển thị thông tin người dùng
+- **Menu Roles**:
+  - **Admin**: Quản lý SV, HP, GV, Tài Khoản
+  - **SinhVien**: Xem HP, Đăng ký, Xem đơn, Hủy
+  - **GiaoVien**: Xem phân công, Xem đơn chờ, Duyệt
+
+### 2️⃣ **DataAccess/** - Lớp Truy Cập Dữ Liệu
+
+#### DatabaseHelper.cs (Core)
+```
+Chức năng: Xử lý tất cả database operations
+Methods:
+├── TestConnection()                  ← Kiểm tra kết nối
+├── ExecuteStoredProcedure()          ← Chạy Stored Procedure
+├── ExecuteStoredProcedureWithOutput()← SP có output parameter
+├── ExecuteQuery()                    ← SELECT query
+├── ExecuteNonQuery()                 ← INSERT/UPDATE/DELETE
+└── ExecuteScalar()                   ← Lấy 1 value
+```
+
+#### TaiKhoanDAO.cs
+```
+Chức năng: Quản lý tài khoản & đăng nhập
+Methods:
+├── CheckLogin()          ← Xác thực user
+├── UpdateLastLogin()     ← Cập nhật ngày đăng nhập
+├── GetAllTaiKhoan()      ← Danh sách tất cả TK
+├── GetTaiKhoanByMaTK()   ← Lấy 1 TK
+├── CreateTaiKhoan()      ← Thêm TK mới
+├── UpdateTaiKhoan()      ← Cập nhật TK
+└── DeleteTaiKhoan()      ← Xóa TK
+```
+
+#### DangKyHocPhanDAO.cs
+```
+Chức năng: Quản lý đăng ký học phần
+Methods:
+├── DangKyHocPhan()              ← Đăng ký (gọi SP)
+├── DuyetDangKy()                ← Duyệt đơn (gọi SP)
+├── HuyDangKy()                  ← Hủy đơn (gọi SP)
+├── GetDangKyBySinhVien()        ← Danh sách SV (gọi SP)
+├── GetAllDangKy()               ← Danh sách tất cả
+├── GetDangKyByTrangThai()       ← Lọc theo trạng thái
+├── GetDangKyByMaDK()            ← Lấy 1 đơn
+└── UpdateDiem()                 ← Cập nhật điểm
+```
+
+#### OtherDAO.cs
+```
+Chức năng: Quản lý 6 entity khác
+Entities:
+├── KHOA          (Khoa - Faculty)
+│   ├── GetAllKhoa()
+│   └── GetKhoaByMa()
+│
+├── LOP           (Lớp - Class)
+│   ├── GetAllLop()
+│   ├── GetLopByMa()
+│   └── GetLopByKhoa()
+│
+├── SINHVIEN      (Sinh Viên - Student)
+│   ├── GetAllSinhVien()
+│   ├── GetSinhVienByMa()
+│   ├── GetSinhVienByLop()
+│   ├── CreateSinhVien()
+│   ├── UpdateSinhVien()
+│   └── DeleteSinhVien()
+│
+├── GIANGVIEN     (Giảng Viên - Lecturer)
+│   ├── GetAllGiangVien()
+│   └── GetGiangVienByMa()
+│
+├── HOCPHAN       (Học Phần - Course)
+│   ├── GetAllHocPhan()
+│   ├── GetHocPhanByMa()
+│   └── GetHocPhanByKhoa()
+│
+└── LOPHOCPHAN    (Lớp Học Phần - Section)
+    ├── GetAllLopHocPhan()
+    ├── GetLopHocPhanByMa()
+    ├── GetLopHocPhanByHocKy()
+    └── GetLopHocPhanByGiangVien()
+```
+
+### 3️⃣ **Models/Models.cs** - Các Entity Class
+
+```csharp
+9 Entity Classes:
+│
+├── Khoa              → MaKhoa, TenKhoa, DiaChi, ...
+├── Lop               → MaLop, TenLop, MaKhoa, ...
+├── SinhVien          → MaSV, TenSV, NgaySinh, Email, ...
+├── GiangVien         → MaGV, TenGV, HocHam, ...
+├── TaiKhoan          → MaTK, TenDangNhap, MatKhau, LoaiTK, ...
+├── HocPhan           → MaHP, TenHP, SoTinChi, ...
+├── LopHocPhan        → MaLHP, MaHP, MaGV, SiSoHienTai, ...
+├── DangKyHocPhan     → MaDK, MaSV, MaLHP, TrangThai, DiemQua, ...
+└── CurrentUser       → MaTK, TenDangNhap, LoaiTK, MaSV, MaGV (từ login)
+```
+
+### 4️⃣ **Utilities/PasswordHelper.cs** - Mã Hóa Mật Khẩu
+
+```csharp
+Static Methods:
+├── HashPassword(string password)
+│   └── → SHA256 hash (uppercase hex)
+│       VD: "123456" → "8D969EEF6ECAD3C29A3A873FBE485C6F3FA8C0E75E2AE2EEE84DC5C99BBDA19"
+│
+└── VerifyPassword(string password, string hash)
+    └── → bool (so sánh password với hash)
+```
+
+### 5️⃣ **DB/SQLQuery1.sql** - Database Schema
+
+```sql
+8 Tables:
+├── KHOA (10,1)
+├── LOP (10,1)
+├── SINHVIEN (10,100)
+├── GIANGVIEN (10,50)
+├── TAIKHOAN (20,4)
+├── HOCPHAN (10,30)
+├── LOPHOCPHAN (10,20)
+└── DANGKYHOCPHAN (20,many)
+
+8 Stored Procedures:
+├── sp_DangKyHocPhan
+├── sp_DuyetDangKy
+├── sp_HuyDangKy
+├── sp_GetSinhVienByLop
+├── sp_GetLopHocPhanByHocKy
+├── sp_GetDangKyBySinhVien
+├── sp_CheckLogin
+└── sp_UpdateLastLogin
+
+Sample Data:
+├── 2 Khoa (CNTT, Kinh Tế)
+├── 2 Lop (Lớp 1 K65, Lớp 2 K65)
+├── 3 SinhVien (SV001, SV002, SV003)
+├── 2 GiangVien (GV001, GV002)
+├── 3 HocPhan (Lập Trình C, CSDL, Web)
+├── 3 LopHocPhan (LHP001, LHP002, LHP003)
+└── 4 TaiKhoan (admin, sv001, sv002, gv001)
+```
+
+## 🔐 Luồng Đăng Nhập
+
+```
+┌─────────────┐
+│  User Input │
+└──────┬──────┘
+       │ username, password
+       ▼
+┌─────────────────────────┐
+│  LoginForm_BtnLogin()   │
+└──────┬──────────────────┘
+       │
+       ├─ Validate input
+       │
+       ├─ PasswordHelper.HashPassword(password)
+       │   → "8D969EEF6..." (SHA256)
+       │
+       ├─ TaiKhoanDAO.CheckLogin(username, hash)
+       │   │
+       │   └─ DatabaseHelper.ExecuteStoredProcedure("sp_CheckLogin")
+       │       └─ SQL: SELECT WHERE TenDangNhap = @TenDangNhap AND MatKhau = @MatKhau
+       │
+       ├─ Result: CurrentUser | null
+       │
+       ├─ If null → Show error message
+       │
+       └─ If CurrentUser:
+           ├─ Check TrangThai = 1 (active)
+           ├─ TaiKhoanDAO.UpdateLastLogin(MaTK)
+           ├─ MainForm(dbHelper, currentUser)
+           └─ Hide LoginForm
+```
+
+## 🎨 Kiến Trúc 3 Lớp
+
+```
+┌──────────────────────────────┐
+│   Presentation Layer         │  ← Forms (UI)
+│  (LoginForm, MainForm)       │     - Giao diện
+│                              │     - Xử lý sự kiện
+└─────────────┬────────────────┘
+              │
+              │ gọi
+              ▼
+┌──────────────────────────────┐
+│   Business Logic Layer       │  ← DAOs
+│  (TaiKhoanDAO,              │     - Quy tắc kinh doanh
+│   DangKyHocPhanDAO,         │     - Map data
+│   OtherDAO)                 │     - Validation
+└─────────────┬────────────────┘
+              │
+              │ gọi
+              ▼
+┌──────────────────────────────┐
+│   Data Access Layer          │  ← DatabaseHelper
+│  (DatabaseHelper)            │     - SQL execution
+│                              │     - Connection management
+│                              │     - Parameter binding
+└─────────────┬────────────────┘
+              │
+              │ kết nối
+              ▼
+┌──────────────────────────────┐
+│   Database Layer             │  ← SQL Server
+│  (SQL Server 2019+)          │     - KHOA, LOP, SINHVIEN, ...
+│  (QuanLyDKHP database)       │     - Stored Procedures
+│                              │
+└──────────────────────────────┘
+```
+
+## 🔧 Configuration
+
+**appsettings.json**:
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=QuanLyDKHP;Trusted_Connection=True;Encrypt=false;"
+  }
+}
+```
+
+**Thay đổi khi cần**:
+- `localhost` → Tên server SQL của bạn
+- `QuanLyDKHP` → Tên database (nếu đặt khác)
+
+## 📦 NuGet Packages
+
+```xml
+<PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
+<PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+```
+
+## 👥 Test Accounts
+
+| Username | Password | Role | Quyền |
+|----------|----------|------|-------|
+| admin | 123456 | Admin | Toàn quyền |
+| sv001 | 123456 | SinhVien | Xem/Đăng ký |
+| sv002 | 123456 | SinhVien | Xem/Đăng ký |
+| gv001 | 123456 | GiaoVien | Duyệt đơn |
+
+## 🚀 Quick Start
+
+```bash
+# 1. Build
+dotnet build
+
+# 2. Run
+dotnet run
+
+# 3. Login với một test account
+# Username: sv001
+# Password: 123456
+```
+
+## 📚 Hướng Dẫn Chi Tiết
+
+- **README.md** - Cài đặt & hướng dẫn sử dụng
+- **DEVELOPMENT.md** - Hướng dẫn phát triển & thêm tính năng
+
+## ✅ Tính Năng Hiện Tại
+
+- ✅ Xác thực người dùng (SHA256)
+- ✅ Role-based access control
+- ✅ Database connectivity
+- ✅ 3-tier architecture
+- ✅ DAO pattern
+- ✅ Menu chính responsive theo role
+
+## 🔜 Phát Triển Tiếp Theo
+
+- [ ] Implement các feature forms (Quản lý SV, HP, Đăng ký, etc.)
+- [ ] Validation framework
+- [ ] Search/Filter functionality
+- [ ] Reporting & Export (Excel)
+- [ ] UI/UX enhancements
+
+---
+
+**Technology Stack**: .NET 8, Windows Forms, SQL Server 2019+, ADO.NET  
+**Architecture**: 3-Tier with DAO Pattern  
+**Status**: ✅ Core Infrastructure Complete  
+**Version**: 1.0-Beta

@@ -1,0 +1,212 @@
+﻿# 🚀 Quick Start Guide
+
+## ⚡ Bước 1: Cài Đặt Database (5 phút)
+
+```bash
+# 1. Mở SQL Server Management Studio
+# 2. File → Open → hqtcsdl1/DB/SQLQuery1.sql
+# 3. Nhấn Execute (F5)
+# 4. Chờ "Command(s) completed successfully"
+
+✅ Database QuanLyDKHP đã tạo
+✅ 8 bảng + dữ liệu sample
+✅ 8 Stored Procedures
+```
+
+## ⚡ Bước 2: Cấu Hình Connection (1 phút)
+
+Cập nhật file `appsettings.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=QuanLyDKHP;Trusted_Connection=True;Encrypt=false;"
+  }
+}
+```
+
+**Nếu cần**, thay `localhost` bằng tên server của bạn.
+
+## ⚡ Bước 3: Build & Run (2 phút)
+
+```bash
+# Build
+dotnet build
+
+# Run
+dotnet run
+```
+
+## ⚡ Bước 4: Đăng Nhập
+
+Dùng một trong các tài khoản test:
+
+```
+Username: admin      Password: 123456  (Quản Trị Viên)
+Username: sv001      Password: 123456  (Sinh Viên)
+Username: sv002      Password: 123456  (Sinh Viên)
+Username: gv001      Password: 123456  (Giảng Viên)
+```
+
+## 📁 Cấu Trúc Thư Mục
+
+```
+hqtcsdl1/
+├── Forms/              # ← UI (LoginForm, MainForm)
+├── DataAccess/         # ← DAO Pattern (DatabaseHelper, *DAO.cs)
+├── Models/             # ← Entity classes
+├── Utilities/          # ← PasswordHelper
+├── DB/
+│   ├── SQLQuery1.sql           # ← Database schema
+│   └── SETUP_DATABASE.md       # ← Hướng dẫn cài DB
+├── Program.cs          # ← Entry point
+├── appsettings.json    # ← Configuration ← 🔧 THAY ĐỔI NẾU CẦN
+├── README.md           # ← Hướng dẫn chi tiết
+├── DEVELOPMENT.md      # ← Phát triển & coding patterns
+└── PROJECT_OVERVIEW.md # ← Mô tả module
+```
+
+## 🎯 Kiến Trúc
+
+```
+[Forms] ← Giao diện
+   ↓
+[DAO] ← Xử lý logic
+   ↓
+[DatabaseHelper] ← Kết nối SQL
+   ↓
+[SQL Server] ← Dữ liệu
+```
+
+## 🔐 Mật Khẩu Test
+
+Tất cả account dùng password: `123456`
+
+Database sử dụng SHA256 hashing:
+```
+Plain:  123456
+Hash:   8D969EEF6ECAD3C29A3A873FBE485C6F3FA8C0E75E2AE2EEE84DC5C99BBDA19
+```
+
+## ✅ Kiểm Tra Cài Đặt
+
+```bash
+# 1. Build thành công?
+dotnet build
+# → Output: "Build successful"
+
+# 2. Database kết nối?
+# → Chạy app, nếu kết nối được thì không báo lỗi
+
+# 3. Đăng nhập thành công?
+# → Dùng username: admin, password: 123456
+```
+
+## 📚 Tài Liệu
+
+| File | Nội Dung |
+|------|----------|
+| README.md | Cài đặt & hướng dẫn sử dụng |
+| DEVELOPMENT.md | Phát triển & thêm tính năng |
+| PROJECT_OVERVIEW.md | Mô tả từng module |
+| DB/SETUP_DATABASE.md | Hướng dẫn cài database |
+
+## 🚨 Troubleshooting
+
+### Lỗi: "Không kết nối được database"
+```
+→ Kiểm tra appsettings.json
+→ Kiểm tra SQL Server đang chạy
+→ Kiểm tra Server name đúng (localhost hay COMPUTERNAME\SQLEXPRESS)
+→ Xem DB/SETUP_DATABASE.md
+```
+
+### Lỗi: "Tên đăng nhập/mật khẩu sai"
+```
+→ Dùng: admin / 123456
+→ Kiểm tra CAPS LOCK
+→ Xem DB/SQLQuery1.sql dòng với INSERT TAIKHOAN
+```
+
+### Lỗi Build không thành công
+```
+→ Đảm bảo .NET SDK 8.0+ cài đặt: dotnet --version
+→ Chạy: dotnet restore
+→ Xoá folder obj, bin: rm -r obj bin
+→ Build lại: dotnet build
+```
+
+## 🎨 Chức Năng
+
+### Admin
+- Quản lý Sinh Viên (CRUD)
+- Quản lý Học Phần (CRUD)
+- Quản lý Giảng Viên (CRUD)
+- Quản lý Tài Khoản (CRUD)
+
+### Sinh Viên
+- Xem danh sách học phần
+- Đăng ký học phần
+- Xem đơn đăng ký
+- Hủy đơn đăng ký
+
+### Giảng Viên
+- Xem lớp được giao
+- Xem đơn chờ duyệt
+- Duyệt đơn đăng ký
+
+## 📦 Công Nghệ
+
+- **.NET 8** (net8.0-windows)
+- **Windows Forms** (GUI)
+- **SQL Server 2019+** (Database)
+- **ADO.NET** (Data Access)
+- **SHA256** (Password Hashing)
+
+## 🔗 Cơ Sở Dữ Liệu
+
+8 bảng:
+- KHOA (2 departments)
+- LOP (2 classes)
+- SINHVIEN (3 students)
+- GIANGVIEN (2 lecturers)
+- TAIKHOAN (4 accounts)
+- HOCPHAN (3 courses)
+- LOPHOCPHAN (3 sections)
+- DANGKYHOCPHAN (registrations)
+
+8 Stored Procedures:
+- sp_DangKyHocPhan
+- sp_DuyetDangKy
+- sp_HuyDangKy
+- sp_GetSinhVienByLop
+- sp_GetLopHocPhanByHocKy
+- sp_GetDangKyBySinhVien
+- sp_CheckLogin
+- sp_UpdateLastLogin
+
+## ⏱️ Dự Kiến Thời Gian
+
+| Bước | Thời Gian | Công Việc |
+|------|-----------|----------|
+| 1 | 5 phút | Cài database |
+| 2 | 1 phút | Cấu hình connection |
+| 3 | 2 phút | Build & run |
+| **Total** | **8 phút** | **Xong!** |
+
+## 🎉 Sẵn Sàng!
+
+```bash
+# Tóm tắt lệnh:
+cd hqtcsdl1
+dotnet build
+dotnet run
+
+# Đăng nhập: admin / 123456
+```
+
+---
+
+**Status**: ✅ Ready for Development  
+**Version**: 1.0-Beta  
+**Last Updated**: 2024
